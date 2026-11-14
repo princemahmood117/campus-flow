@@ -29,6 +29,14 @@ export const errorHandler = (err: unknown, _req: Request, res: Response, _next: 
     if (err.code === "P2002") {
       return res.status(409).json({ success: false, message: "A record with this value already exists" });
     }
+
+    if (err.code === "P2003") {
+      return res.status(409).json({
+        success: false,
+        message: "This record is linked to other data and cannot be changed or deleted",
+      });
+    }
+    
     if (err.code === "P2025") {
       return res.status(404).json({ success: false, message: "Record not found" });
     }

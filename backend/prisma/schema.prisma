@@ -113,3 +113,201 @@ model AuditLog {
   @@index([createdAt])
   @@map("audit_logs")
 }
+
+
+
+
+enum SubjectType {
+  THEORY
+  PRACTICAL
+  BOTH
+}
+
+enum RoomType {
+  CLASSROOM
+  LAB
+  LIBRARY
+  AUDITORIUM
+  OFFICE
+  OTHER
+}
+
+enum HolidayType {
+  PUBLIC
+  SCHOOL
+  EXAM_BREAK
+  OTHER
+}
+
+model SchoolProfile {
+  id              String   @id @default("default")
+  name            String
+  motto           String?
+  logoUrl         String?
+  address         String?
+  city            String?
+  country         String?
+  phone           String?
+  email           String?
+  website         String?
+  establishedYear Int?
+  workingDays     Int[]    @default([0, 1, 2, 3, 4]) // 0 = Sunday ... 6 = Saturday
+  updatedAt       DateTime @updatedAt
+
+  @@map("school_profile")
+}
+
+model AcademicYear {
+  id        String   @id @default(cuid())
+  name      String   @unique
+  startDate DateTime @db.Date
+  endDate   DateTime @db.Date
+  isCurrent Boolean  @default(false)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  sessions AcademicSession[]
+
+  @@map("academic_years")
+}
+
+model AcademicSession {
+  id             String   @id @default(cuid())
+  name           String
+  academicYearId String
+  startDate      DateTime @db.Date
+  endDate        DateTime @db.Date
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  academicYear AcademicYear @relation(fields: [academicYearId], references: [id], onDelete: Cascade)
+
+  @@unique([academicYearId, name])
+  @@map("academic_sessions")
+}
+
+model Department {
+  id          String   @id @default(cuid())
+  name        String   @unique
+  description String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  subjects Subject[]
+
+  @@map("departments")
+}
+
+model Subject {
+  id           String      @id @default(cuid())
+  name         String
+  code         String      @unique
+  type         SubjectType @default(THEORY)
+  description  String?
+  departmentId String?
+  createdAt    DateTime    @default(now())
+  updatedAt    DateTime    @updatedAt
+
+  department   Department?    @relation(fields: [departmentId], references: [id], onDelete: SetNull)
+  classSubjects ClassSubject[]
+
+  @@index([departmentId])
+  @@map("subjects")
+}
+
+model SchoolClass {
+  id          String   @id @default(cuid())
+  name        String   @unique
+  level       Int
+  description String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  sections Section[]
+  subjects ClassSubject[]
+
+  @@index([level])
+  @@map("classes")
+}
+
+model Room {
+  id        String   @id @default(cuid())
+  name      String   @unique
+  building  String?
+  type      RoomType @default(CLASSROOM)
+  capacity  Int      @default(40)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  sections Section[]
+
+  @@map("rooms")
+}
+
+model Section {
+  id        String   @id @default(cuid())
+  name      String
+  classId   String
+  capacity  Int      @default(40)
+  roomId    String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  schoolClass SchoolClass @relation(fields: [classId], references: [id], onDelete: Cascade)
+  room        Room?       @relation(fields: [roomId], references: [id], onDelete: SetNull)
+
+  @@unique([classId, name])
+  @@index([roomId])
+  @@map("sections")
+}
+
+model ClassSubject {
+  id         String  @id @default(cuid())
+  classId    String
+  subjectId  String
+  fullMarks  Int     @default(100)
+  passMarks  Int     @default(33)
+  isOptional Boolean @default(false)
+
+  schoolClass SchoolClass @relation(fields: [classId], references: [id], onDelete: Cascade)
+  subject     Subject     @relation(fields: [subjectId], references: [id], onDelete: Cascade)
+
+  @@unique([classId, subjectId])
+  @@index([subjectId])
+  @@map("class_subjects")
+}
+
+model Period {
+  id        String  @id @default(cuid())
+  name      String
+  startTime String // "HH:mm"
+  endTime   String // "HH:mm"
+  isBreak   Boolean @default(false)
+  sortOrder Int     @default(0)
+
+  @@map("periods")
+}
+
+model Holiday {
+  id          String      @id @default(cuid())
+  title       String
+  startDate   DateTime    @db.Date
+  endDate     DateTime    @db.Date
+  type        HolidayType @default(PUBLIC)
+  description String?
+  createdAt   DateTime    @default(now())
+
+  @@index([startDate])
+  @@map("holidays")
+}
+
+model Grade {
+  id         String  @id @default(cuid())
+  grade      String  @unique
+  minMarks   Int
+  maxMarks   Int
+  gradePoint Float
+  remark     String?
+
+  @@map("grades")
+}
