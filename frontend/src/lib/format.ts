@@ -23,3 +23,10 @@ export const humanize = (value: string) =>
 // Date-only values are stored as UTC midnight, so format them in UTC to avoid off-by-one days
 export const formatDay = (iso: string) =>
   new Intl.DateTimeFormat("en-GB", { dateStyle: "medium", timeZone: "UTC" }).format(new Date(iso));
+
+
+export const fullName = (p: { firstName: string; lastName: string }) => `${p.firstName} ${p.lastName}`;
+
+export const formatMoney = (n: number | null | undefined) =>
+  n === null || n === undefined ? "—" : `৳${n.toLocaleString("en-US")}`;
+

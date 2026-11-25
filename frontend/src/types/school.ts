@@ -74,7 +74,10 @@ export interface Section {
   roomId: string | null;
   schoolClass?: { id: string; name: string };
   room?: { id: string; name: string } | null;
+  classTeacherId?: string | null;
+  classTeacher?: { id: string; firstName: string; lastName: string } | null;
 }
+
 
 export interface Room {
   id: string;

@@ -37,9 +37,11 @@ const NONE = "__none__";
 export interface FieldDef {
   name: string;
   label: string;
-  type: "text" | "number" | "textarea" | "select" | "date" | "time" | "checkbox";
+  type: "text" | "number" | "textarea" | "select" | "date" | "time" | "checkbox" | "password";
   required?: boolean;
   nullable?: boolean; // blank is sent as null (so a value can be cleared)
+  createOnly?: boolean; // only shown when creating
+  group?: string; // nests the value under this key in the payload, e.g. account.password
   placeholder?: string;
   step?: string;
   options?: { value: string; label: string }[];
@@ -64,6 +66,8 @@ interface Props<T extends { id: string }> {
   listParams?: object;
   searchable?: boolean;
   extraActions?: (row: T) => ReactNode;
+
+  canDelete?: boolean;
 }
 
 function toDefaults(fields: FieldDef[], row?: object | null) {
@@ -79,13 +83,34 @@ function toDefaults(fields: FieldDef[], row?: object | null) {
   return out;
 }
 
+// function buildPayload(values: FieldValues, fields: FieldDef[]) {
+//   const payload: Record<string, unknown> = {};
+//   for (const f of fields) {
+//     const v = values[f.name];
+//     if (f.type === "checkbox") {
+//       payload[f.name] = Boolean(v);
+//     } else if (v === "" || v === undefined || v === null || (typeof v === "number" && Number.isNaN(v))) {
+//       if (f.nullable) payload[f.name] = null;
+//     } else {
+//       payload[f.name] = typeof v === "string" ? v.trim() : v;
+//     }
+//   }
+//   return payload;
+// }
+
 function buildPayload(values: FieldValues, fields: FieldDef[]) {
   const payload: Record<string, unknown> = {};
   for (const f of fields) {
     const v = values[f.name];
+    const empty = v === "" || v === undefined || v === null || (typeof v === "number" && Number.isNaN(v));
+
+    if (f.group) {
+      if (!empty) payload[f.group] = { ...(payload[f.group] as object | undefined), [f.name]: v };
+      continue;
+    }
     if (f.type === "checkbox") {
       payload[f.name] = Boolean(v);
-    } else if (v === "" || v === undefined || v === null || (typeof v === "number" && Number.isNaN(v))) {
+    } else if (empty) {
       if (f.nullable) payload[f.name] = null;
     } else {
       payload[f.name] = typeof v === "string" ? v.trim() : v;
@@ -93,6 +118,7 @@ function buildPayload(values: FieldValues, fields: FieldDef[]) {
   }
   return payload;
 }
+
 
 function ResourceForm({
   fields,
@@ -111,7 +137,10 @@ function ResourceForm({
   onSubmit: (payload: Record<string, unknown>) => void;
   onCancel: () => void;
 }) {
-  const {
+
+    const visibleFields = fields.filter((f) => !(isEdit && f.createOnly));
+
+    const {
     register,
     control,
     handleSubmit,
@@ -122,9 +151,9 @@ function ResourceForm({
   });
 
   return (
-    <form onSubmit={handleSubmit((values) => onSubmit(buildPayload(values, fields)))} className="space-y-4" noValidate>
+    <form onSubmit={handleSubmit((values) => onSubmit(buildPayload(values, visibleFields)))} className="space-y-4" noValidate>
       <div className="grid gap-4 sm:grid-cols-2">
-        {fields.map((f) => {
+        {visibleFields.map((f) => {
           const id = `field-${f.name}`;
           const error = errors[f.name]?.message as string | undefined;
           const wide = f.type === "textarea";
@@ -218,6 +247,8 @@ export function ResourceManager<T extends { id: string }>({
   listParams,
   searchable = true,
   extraActions,
+  canDelete = true
+
 }: Props<T>) {
   const queryClient = useQueryClient();
   const [search, setSearch] = useState("");
@@ -259,6 +290,7 @@ export function ResourceManager<T extends { id: string }>({
       setDeleting(null);
     },
   });
+
 
   return (
     <Card>
@@ -343,7 +375,7 @@ export function ResourceManager<T extends { id: string }>({
                           <Button variant="ghost" size="icon" onClick={() => setEditing(row)} aria-label="Edit">
                             <Pencil className="size-4" />
                           </Button>
-                          <Button
+                          {/* <Button
                             variant="ghost"
                             size="icon"
                             className="text-destructive hover:text-destructive"
@@ -351,7 +383,18 @@ export function ResourceManager<T extends { id: string }>({
                             aria-label="Delete"
                           >
                             <Trash2 className="size-4" />
-                          </Button>
+                          </Button> */}
+                          {canDelete && (
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              className="text-destructive hover:text-destructive"
+                              onClick={() => setDeleting(row)}
+                              aria-label="Delete"
+                            >
+                              <Trash2 className="size-4" />
+                            </Button>
+                          )}
                         </div>
                       </TableCell>
                     </TableRow>

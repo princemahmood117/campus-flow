@@ -1,0 +1,19 @@
+super_admin : princemahmood117@gmail.com
+super_admin pass : Admin@12345
+
+Departmentts : Science, Commerce
+
+Teacher : 
+(1) Karim Uddin Talha (karim.talha@gmail.com, 01540767042, Science,pass : Teacher12345)
+(2) Nijam Mahmud (nijam.mahmud@gmail.com, 01545678989, Commerce,pass : Teacher12345)
+
+
+Student :
+(1) Injamul Haque Navid (injamul@gmail.com,01929292922, Class 9, Sec-A)
+
+
+Guardian :
+(1) Kholema Begom (Kholema@gmail.com,01929292929, Class 9, Sec-A, pass - Guardian12345)
+
+
+todo - student admission form e "Department" nai, Science, Commerce, Arts, Common, ei 4 ta Department thakbe tahole student ke filter korte chaile department wise filter kora jabe 

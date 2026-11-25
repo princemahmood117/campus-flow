@@ -16,3 +16,14 @@ export const ROLE_LABELS: Record<Role, string> = {
 export const ROLES = Object.keys(ROLE_LABELS) as Role[];
 
 export const ADMIN_ROLES: Role[] = ["SUPER_ADMIN", "SCHOOL_ADMIN"];
+
+export const STUDENT_VIEW_ROLES: Role[] = [
+  "SUPER_ADMIN",
+  "SCHOOL_ADMIN",
+  "TEACHER",
+  "RECEPTIONIST",
+  "ACCOUNTANT",
+  "LIBRARIAN",
+];
+
+export const STUDENT_MANAGE_ROLES: Role[] = ["SUPER_ADMIN", "SCHOOL_ADMIN", "RECEPTIONIST"];

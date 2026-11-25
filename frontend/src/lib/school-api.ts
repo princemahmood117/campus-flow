@@ -21,7 +21,7 @@ export interface CrudApi<T> {
   remove(id: string): Promise<ApiResponse<null>>;
 }
 
-function makeCrudApi<T>(base: string): CrudApi<T> {
+export function makeCrudApi<T>(base: string): CrudApi<T> {
   return {
     list: (params = {}) => apiRequest<T[]>(base, { query: params }),
     create: (body) => apiRequest<T>(base, { method: "POST", body }),

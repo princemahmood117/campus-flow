@@ -52,6 +52,7 @@ export const sectionSchema = z.object({
   classId: required("Class"),
   capacity: int(1, 500).optional(),
   roomId: optionalText,
+  classTeacherId: optionalText,
 });
 
 export const roomSchema = z.object({
