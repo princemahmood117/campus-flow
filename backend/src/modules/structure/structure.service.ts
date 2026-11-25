@@ -17,13 +17,20 @@ export const ClassService = createCrudService({
 
 export const SectionService = createCrudService({
   entity: "Section",
+  
   delegate: prisma.section as unknown as Delegate,
+  
   searchFields: ["name"],
+
   filterFields: ["classId"],
+
+
   orderBy: [{ schoolClass: { level: "asc" } }, { name: "asc" }],
+
   include: {
     schoolClass: { select: { id: true, name: true } },
     room: { select: { id: true, name: true } },
+    classTeacher: { select: { id: true, firstName: true, lastName: true } },
   },
 });
 

@@ -44,6 +44,11 @@ model User {
   loginHistory        LoginHistory[]
   auditLogs           AuditLog[]
 
+  student  Student?
+  teacher  Teacher?
+  staff    Staff?
+  guardian Guardian?
+
   @@index([role])
   @@index([isActive])
   @@map("users")
@@ -167,6 +172,7 @@ model AcademicYear {
   updatedAt DateTime @updatedAt
 
   sessions AcademicSession[]
+  students Student[]
 
   @@map("academic_years")
 }
@@ -195,6 +201,9 @@ model Department {
 
   subjects Subject[]
 
+  teachers     Teacher[]
+  staffMembers Staff[]
+
   @@map("departments")
 }
 
@@ -211,6 +220,8 @@ model Subject {
   department   Department?    @relation(fields: [departmentId], references: [id], onDelete: SetNull)
   classSubjects ClassSubject[]
 
+  teacherAssignments TeacherAssignment[]
+
   @@index([departmentId])
   @@map("subjects")
 }
@@ -225,6 +236,8 @@ model SchoolClass {
 
   sections Section[]
   subjects ClassSubject[]
+
+  students Student[]
 
   @@index([level])
   @@map("classes")
@@ -255,6 +268,15 @@ model Section {
 
   schoolClass SchoolClass @relation(fields: [classId], references: [id], onDelete: Cascade)
   room        Room?       @relation(fields: [roomId], references: [id], onDelete: SetNull)
+
+  classTeacherId String?
+
+  classTeacher   Teacher?             @relation("SectionClassTeacher", fields: [classTeacherId], references: [id], onDelete: SetNull)
+  students       Student[]
+  teacherAssignments  TeacherAssignment[]
+
+  @@index([classTeacherId])
+
 
   @@unique([classId, name])
   @@index([roomId])
@@ -310,4 +332,229 @@ model Grade {
   remark     String?
 
   @@map("grades")
+}
+
+
+
+enum Gender {
+  MALE
+  FEMALE
+  OTHER
+}
+
+enum BloodGroup {
+  A_POS
+  A_NEG
+  B_POS
+  B_NEG
+  AB_POS
+  AB_NEG
+  O_POS
+  O_NEG
+}
+
+enum StudentStatus {
+  ACTIVE
+  INACTIVE
+  TRANSFERRED_OUT
+  GRADUATED
+}
+
+enum GuardianRelation {
+  FATHER
+  MOTHER
+  GUARDIAN
+  OTHER
+}
+
+enum StudentHistoryType {
+  ADMISSION
+  TRANSFER
+  PROMOTION
+  GRADUATION
+  LEFT_SCHOOL
+  DEACTIVATED
+  REACTIVATED
+}
+
+enum StaffDesignation {
+  RECEPTIONIST
+  ACCOUNTANT
+  LIBRARIAN
+  SECURITY
+  CLEANER
+  DRIVER
+  OTHER
+}
+
+// Generates STU-2026-0001 style IDs atomically
+model IdCounter {
+  key   String @id
+  value Int    @default(0)
+
+  @@map("id_counters")
+}
+
+model Student {
+  id             String        @id @default(cuid())
+  studentId      String        @unique
+  userId         String?       @unique
+  firstName      String
+  lastName       String
+  dateOfBirth    DateTime      @db.Date
+  gender         Gender
+  bloodGroup     BloodGroup?
+  address        String?
+  phone          String?
+  email          String?
+  photoUrl       String?
+  admissionDate  DateTime      @db.Date
+  status         StudentStatus @default(ACTIVE)
+  academicYearId String?
+  classId        String?
+  sectionId      String?
+  rollNumber     Int?
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+
+  user         User?        @relation(fields: [userId], references: [id], onDelete: SetNull)
+  academicYear AcademicYear? @relation(fields: [academicYearId], references: [id], onDelete: Restrict)
+  schoolClass  SchoolClass? @relation(fields: [classId], references: [id], onDelete: Restrict)
+  section      Section?     @relation(fields: [sectionId], references: [id], onDelete: Restrict)
+
+  guardians StudentGuardian[]
+  history   StudentHistory[]
+
+  @@unique([sectionId, rollNumber])
+  @@index([classId])
+  @@index([status])
+  @@index([lastName, firstName])
+  @@map("students")
+}
+
+model Guardian {
+  id         String   @id @default(cuid())
+  userId     String?  @unique
+  firstName  String
+  lastName   String
+  phone      String
+  email      String?
+  occupation String?
+  address    String?
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  user     User?             @relation(fields: [userId], references: [id], onDelete: SetNull)
+  students StudentGuardian[]
+
+  @@index([email])
+  @@index([phone])
+  @@map("guardians")
+}
+
+model StudentGuardian {
+  id         String           @id @default(cuid())
+  studentId  String
+  guardianId String
+  relation   GuardianRelation
+  isPrimary  Boolean          @default(false)
+
+  student  Student  @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  guardian Guardian @relation(fields: [guardianId], references: [id], onDelete: Cascade)
+
+  @@unique([studentId, guardianId])
+  @@index([guardianId])
+  @@map("student_guardians")
+}
+
+model StudentHistory {
+  id               String             @id @default(cuid())
+  studentId        String
+  type             StudentHistoryType
+  fromLabel        String?
+  toLabel          String?
+  note             String?
+  academicYearName String?
+  createdAt        DateTime           @default(now())
+
+  student Student @relation(fields: [studentId], references: [id], onDelete: Cascade)
+
+  @@index([studentId, createdAt])
+  @@map("student_history")
+}
+
+model Teacher {
+  id             String    @id @default(cuid())
+  employeeId     String    @unique
+  userId         String?   @unique
+  firstName      String
+  lastName       String
+  gender         Gender
+  dateOfBirth    DateTime? @db.Date
+  email          String?
+  phone          String
+  address        String?
+  qualification  String?
+  specialization String?
+  joiningDate    DateTime  @db.Date
+  departmentId   String?
+  basicSalary    Decimal?  @db.Decimal(12, 2)
+  photoUrl       String?
+  isActive       Boolean   @default(true)
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  user         User?               @relation(fields: [userId], references: [id], onDelete: SetNull)
+  department   Department?         @relation(fields: [departmentId], references: [id], onDelete: SetNull)
+  assignments  TeacherAssignment[]
+  classSections Section[]          @relation("SectionClassTeacher")
+
+  @@index([departmentId])
+  @@index([lastName, firstName])
+  @@map("teachers")
+}
+
+// One teacher per subject per section
+model TeacherAssignment {
+  id        String @id @default(cuid())
+  teacherId String
+  sectionId String
+  subjectId String
+
+  teacher Teacher @relation(fields: [teacherId], references: [id], onDelete: Cascade)
+  section Section @relation(fields: [sectionId], references: [id], onDelete: Cascade)
+  subject Subject @relation(fields: [subjectId], references: [id], onDelete: Cascade)
+
+  @@unique([sectionId, subjectId])
+  @@index([teacherId])
+  @@index([subjectId])
+  @@map("teacher_assignments")
+}
+
+model Staff {
+  id           String           @id @default(cuid())
+  employeeId   String           @unique
+  userId       String?          @unique
+  designation  StaffDesignation
+  firstName    String
+  lastName     String
+  gender       Gender
+  dateOfBirth  DateTime?        @db.Date
+  email        String?
+  phone        String
+  address      String?
+  joiningDate  DateTime         @db.Date
+  departmentId String?
+  basicSalary  Decimal?         @db.Decimal(12, 2)
+  photoUrl     String?
+  isActive     Boolean          @default(true)
+  createdAt    DateTime         @default(now())
+  updatedAt    DateTime         @updatedAt
+
+  user       User?       @relation(fields: [userId], references: [id], onDelete: SetNull)
+  department Department? @relation(fields: [departmentId], references: [id], onDelete: SetNull)
+
+  @@index([designation])
+  @@index([departmentId])
+  @@map("staff")
 }

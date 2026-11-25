@@ -13,6 +13,7 @@ export const sectionSchemas = crudSchemas(
     classId: z.string().min(1),
     capacity: z.number().int().min(1).max(500).optional(),
     roomId: z.string().min(1).nullable().optional(),
+    classTeacherId: z.string().min(1).nullable().optional(),
   },
   { classId: z.string().optional() }
 );

@@ -39,3 +39,44 @@ export const nullableText = (max: number) =>
     .transform((v) => (v === "" ? null : v))
     .nullable()
     .optional();
+
+
+
+    
+
+export const nullableDate = z.coerce.date().nullable().optional();
+
+export const passwordField = z
+  .string()
+  .min(8, "Password must be at least 8 characters")
+  .max(72, "Password must be at most 72 characters")
+  .regex(/[a-z]/, "Password needs a lowercase letter")
+  .regex(/[A-Z]/, "Password needs an uppercase letter")
+  .regex(/[0-9]/, "Password needs a number");
+
+// "" becomes null, otherwise a lower-cased valid email
+export const optionalEmail = z
+  .string()
+  .trim()
+  .toLowerCase()
+  .refine((v) => v === "" || z.email().safeParse(v).success, "Invalid email address")
+  .transform((v) => (v === "" ? null : v))
+  .nullable()
+  .optional();
+
+export const optionalUrl = z
+  .string()
+  .trim()
+  .refine((v) => v === "" || z.url().safeParse(v).success, "Invalid URL")
+  .transform((v) => (v === "" ? null : v))
+  .nullable()
+  .optional();
+
+export const isActiveQuery = z
+  .enum(["true", "false"])
+  .optional()
+  .transform((v) => (v === undefined ? undefined : v === "true"));
+
+export const statusSchema = z.object({ params: idParam, body: z.object({ isActive: z.boolean() }) });
+
+export const accountSchema = z.object({ params: idParam, body: z.object({ password: passwordField }) });
