@@ -13,17 +13,6 @@ import type {
   UpdateStudentInput,
 } from "./student.validation.js";
 
-// const listInclude = {
-//   academicYear: { select: { id: true, name: true } },
-//   department: { select: { id: true, name: true } },
-//   schoolClass: { select: { id: true, name: true } },
-//   section: { select: { id: true, name: true } },
-//   guardians: {
-//     where: { isPrimary: true },
-//     take: 1,
-//     include: { guardian: { select: { firstName: true, lastName: true, phone: true } } },
-//   },
-// } satisfies Prisma.StudentInclude;
 
 
 const listInclude = {
@@ -38,17 +27,6 @@ const listInclude = {
   },
 } satisfies Prisma.StudentInclude;
 
-
-
-
-// const detailInclude = {
-//   academicYear: { select: { id: true, name: true } },
-//   schoolClass: { select: { id: true, name: true } },
-//   section: { select: { id: true, name: true } },
-//   user: { select: { id: true, email: true, isActive: true } },
-//   guardians: { include: { guardian: true }, orderBy: [{ isPrimary: "desc" }, { id: "asc" }] },
-//   history: { orderBy: { createdAt: "desc" } },
-// } satisfies Prisma.StudentInclude;
 
 
 const detailInclude = {

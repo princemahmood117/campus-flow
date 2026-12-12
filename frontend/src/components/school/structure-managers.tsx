@@ -227,37 +227,7 @@ export function ClassesManager() {
   );
 }
 
-// export function SectionsManager() {
-//   const classesQ = useQuery({ queryKey: ["school", "classes-options"], queryFn: () => classesApi.list({ all: true }) });
-//   const roomsQ = useQuery({ queryKey: ["school", "rooms-options"], queryFn: () => roomsApi.list({ all: true }) });
 
-//   const classOptions = (classesQ.data?.data ?? []).map((c) => ({ value: c.id, label: c.name }));
-//   const roomOptions = (roomsQ.data?.data ?? []).map((r) => ({ value: r.id, label: r.name }));
-
-//   return (
-//     <ResourceManager<Section>
-//       title="Sections"
-//       description="Sections inside each class, with an optional home room."
-//       singular="section"
-//       queryKey="sections"
-//       api={sectionsApi}
-//       schema={sectionSchema}
-//       searchable={false}
-//       columns={[
-//         { header: "Class", cell: (s) => s.schoolClass?.name ?? "—" },
-//         { header: "Section", cell: (s) => <Badge variant="secondary">{s.name}</Badge> },
-//         { header: "Capacity", cell: (s) => s.capacity },
-//         { header: "Room", cell: (s) => s.room?.name ?? "—", className: "hidden sm:table-cell" },
-//       ]}
-//       fields={[
-//         { name: "classId", label: "Class", type: "select", required: true, options: classOptions },
-//         { name: "name", label: "Section name", type: "text", required: true, placeholder: "A" },
-//         { name: "capacity", label: "Capacity", type: "number", defaultValue: 40 },
-//         { name: "roomId", label: "Room", type: "select", nullable: true, options: roomOptions },
-//       ]}
-//     />
-//   );
-// }
 
 
 export function SectionsManager() {
