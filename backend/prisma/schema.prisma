@@ -1,3 +1,588 @@
+// generator client {
+//   provider = "prisma-client"
+//   output   = "../src/generated/prisma"
+// }
+
+// datasource db {
+//   provider = "postgresql"
+// }
+
+// enum Role {
+//   SUPER_ADMIN
+//   SCHOOL_ADMIN
+//   TEACHER
+//   STUDENT
+//   PARENT
+//   ACCOUNTANT
+//   LIBRARIAN
+//   RECEPTIONIST
+// }
+
+// enum LoginStatus {
+//   SUCCESS
+//   FAILED
+// }
+
+// model User {
+//   id               String    @id @default(cuid())
+//   email            String    @unique
+//   passwordHash     String
+//   firstName        String
+//   lastName         String
+//   phone            String?
+//   avatarUrl        String?
+//   role             Role
+//   isActive         Boolean   @default(true)
+//   lastLoginAt      DateTime?
+//   failedLoginCount Int       @default(0)
+//   lockedUntil      DateTime?
+//   createdAt        DateTime  @default(now())
+//   updatedAt        DateTime  @updatedAt
+
+//   refreshTokens       RefreshToken[]
+//   passwordResetTokens PasswordResetToken[]
+//   loginHistory        LoginHistory[]
+//   auditLogs           AuditLog[]
+
+//   student  Student?
+//   teacher  Teacher?
+//   staff    Staff?
+//   guardian Guardian?
+
+//   @@index([role])
+//   @@index([isActive])
+//   @@map("users")
+// }
+
+// model RefreshToken {
+//   id        String    @id @default(cuid())
+//   tokenHash String    @unique
+//   userId    String
+//   expiresAt DateTime
+//   revokedAt DateTime?
+//   userAgent String?
+//   ipAddress String?
+//   createdAt DateTime  @default(now())
+
+//   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+//   @@index([userId])
+//   @@map("refresh_tokens")
+// }
+
+// model PasswordResetToken {
+//   id        String    @id @default(cuid())
+//   tokenHash String    @unique
+//   userId    String
+//   expiresAt DateTime
+//   usedAt    DateTime?
+//   createdAt DateTime  @default(now())
+
+//   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+//   @@index([userId])
+//   @@map("password_reset_tokens")
+// }
+
+// model LoginHistory {
+//   id        String      @id @default(cuid())
+//   userId    String?
+//   email     String
+//   status    LoginStatus
+//   reason    String?
+//   ipAddress String?
+//   userAgent String?
+//   createdAt DateTime    @default(now())
+
+//   user User? @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+//   @@index([userId])
+//   @@index([createdAt])
+//   @@map("login_history")
+// }
+
+// model AuditLog {
+//   id        String   @id @default(cuid())
+//   userId    String?
+//   action    String
+//   entity    String
+//   entityId  String?
+//   metadata  Json?
+//   ipAddress String?
+//   createdAt DateTime @default(now())
+
+//   user User? @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+//   @@index([userId])
+//   @@index([entity, entityId])
+//   @@index([createdAt])
+//   @@map("audit_logs")
+// }
+
+
+
+
+// enum SubjectType {
+//   THEORY
+//   PRACTICAL
+//   BOTH
+// }
+
+// enum RoomType {
+//   CLASSROOM
+//   LAB
+//   LIBRARY
+//   AUDITORIUM
+//   OFFICE
+//   OTHER
+// }
+
+// enum HolidayType {
+//   PUBLIC
+//   SCHOOL
+//   EXAM_BREAK
+//   OTHER
+// }
+
+// model SchoolProfile {
+//   id              String   @id @default("default")
+//   name            String
+//   motto           String?
+//   logoUrl         String?
+//   address         String?
+//   city            String?
+//   country         String?
+//   phone           String?
+//   email           String?
+//   website         String?
+//   establishedYear Int?
+//   workingDays     Int[]    @default([0, 1, 2, 3, 4]) // 0 = Sunday ... 6 = Saturday
+//   updatedAt       DateTime @updatedAt
+
+//   @@map("school_profile")
+// }
+
+// model AcademicYear {
+//   id        String   @id @default(cuid())
+//   name      String   @unique
+//   startDate DateTime @db.Date
+//   endDate   DateTime @db.Date
+//   isCurrent Boolean  @default(false)
+//   createdAt DateTime @default(now())
+//   updatedAt DateTime @updatedAt
+
+//   sessions AcademicSession[]
+//   students Student[]
+
+//   @@map("academic_years")
+// }
+
+// model AcademicSession {
+//   id             String   @id @default(cuid())
+//   name           String
+//   academicYearId String
+//   startDate      DateTime @db.Date
+//   endDate        DateTime @db.Date
+//   createdAt      DateTime @default(now())
+//   updatedAt      DateTime @updatedAt
+
+//   academicYear AcademicYear @relation(fields: [academicYearId], references: [id], onDelete: Cascade)
+
+//   @@unique([academicYearId, name])
+//   @@map("academic_sessions")
+// }
+
+// model Department {
+//   id          String   @id @default(cuid())
+//   name        String   @unique
+//   description String?
+//   createdAt   DateTime @default(now())
+//   updatedAt   DateTime @updatedAt
+
+//   subjects Subject[]
+
+//   teachers     Teacher[]
+//   staffMembers Staff[]
+//   students Student[]
+
+//   @@map("departments")
+// }
+
+// model Subject {
+//   id           String      @id @default(cuid())
+//   name         String
+//   code         String      @unique
+//   type         SubjectType @default(THEORY)
+//   description  String?
+//   departmentId String?
+//   createdAt    DateTime    @default(now())
+//   updatedAt    DateTime    @updatedAt
+
+//   department   Department?    @relation(fields: [departmentId], references: [id], onDelete: SetNull)
+//   classSubjects ClassSubject[]
+
+//   teacherAssignments TeacherAssignment[]
+
+//   @@index([departmentId])
+//   @@map("subjects")
+// }
+
+// model SchoolClass {
+//   id          String   @id @default(cuid())
+//   name        String   @unique
+//   level       Int
+//   description String?
+//   createdAt   DateTime @default(now())
+//   updatedAt   DateTime @updatedAt
+
+//   sections Section[]
+//   subjects ClassSubject[]
+
+//   students Student[]
+
+//   @@index([level])
+//   @@map("classes")
+// }
+
+// model Room {
+//   id        String   @id @default(cuid())
+//   name      String   @unique
+//   building  String?
+//   type      RoomType @default(CLASSROOM)
+//   capacity  Int      @default(40)
+//   createdAt DateTime @default(now())
+//   updatedAt DateTime @updatedAt
+
+//   sections Section[]
+
+//   @@map("rooms")
+// }
+
+// model Section {
+//   id        String   @id @default(cuid())
+//   name      String
+//   classId   String
+//   capacity  Int      @default(40)
+//   roomId    String?
+//   createdAt DateTime @default(now())
+//   updatedAt DateTime @updatedAt
+
+//   schoolClass SchoolClass @relation(fields: [classId], references: [id], onDelete: Cascade)
+//   room        Room?       @relation(fields: [roomId], references: [id], onDelete: SetNull)
+
+//   classTeacherId String?
+
+//   classTeacher   Teacher?             @relation("SectionClassTeacher", fields: [classTeacherId], references: [id], onDelete: SetNull)
+//   students       Student[]
+//   teacherAssignments  TeacherAssignment[]
+
+//   @@index([classTeacherId])
+
+
+//   @@unique([classId, name])
+//   @@index([roomId])
+//   @@map("sections")
+// }
+
+// model ClassSubject {
+//   id         String  @id @default(cuid())
+//   classId    String
+//   subjectId  String
+//   fullMarks  Int     @default(100)
+//   passMarks  Int     @default(33)
+//   isOptional Boolean @default(false)
+
+//   schoolClass SchoolClass @relation(fields: [classId], references: [id], onDelete: Cascade)
+//   subject     Subject     @relation(fields: [subjectId], references: [id], onDelete: Cascade)
+
+//   @@unique([classId, subjectId])
+//   @@index([subjectId])
+//   @@map("class_subjects")
+// }
+
+// model Period {
+//   id        String  @id @default(cuid())
+//   name      String
+//   startTime String // "HH:mm"
+//   endTime   String // "HH:mm"
+//   isBreak   Boolean @default(false)
+//   sortOrder Int     @default(0)
+
+//   @@map("periods")
+// }
+
+// model Holiday {
+//   id          String      @id @default(cuid())
+//   title       String
+//   startDate   DateTime    @db.Date
+//   endDate     DateTime    @db.Date
+//   type        HolidayType @default(PUBLIC)
+//   description String?
+//   createdAt   DateTime    @default(now())
+
+//   @@index([startDate])
+//   @@map("holidays")
+// }
+
+// model Grade {
+//   id         String  @id @default(cuid())
+//   grade      String  @unique
+//   minMarks   Int
+//   maxMarks   Int
+//   gradePoint Float
+//   remark     String?
+
+//   @@map("grades")
+// }
+
+
+
+// enum Gender {
+//   MALE
+//   FEMALE
+//   OTHER
+// }
+
+// enum BloodGroup {
+//   A_POS
+//   A_NEG
+//   B_POS
+//   B_NEG
+//   AB_POS
+//   AB_NEG
+//   O_POS
+//   O_NEG
+// }
+
+// enum StudentStatus {
+//   ACTIVE
+//   INACTIVE
+//   TRANSFERRED_OUT
+//   GRADUATED
+// }
+
+// enum GuardianRelation {
+//   FATHER
+//   MOTHER
+//   GUARDIAN
+//   OTHER
+// }
+
+// enum StudentHistoryType {
+//   ADMISSION
+//   TRANSFER
+//   PROMOTION
+//   GRADUATION
+//   LEFT_SCHOOL
+//   DEACTIVATED
+//   REACTIVATED
+// }
+
+// enum StaffDesignation {
+//   RECEPTIONIST
+//   ACCOUNTANT
+//   LIBRARIAN
+//   SECURITY
+//   CLEANER
+//   DRIVER
+//   OTHER
+// }
+
+// // Generates STU-2026-0001 style IDs atomically
+// model IdCounter {
+//   key   String @id
+//   value Int    @default(0)
+
+//   @@map("id_counters")
+// }
+
+// model Student {
+//   id             String        @id @default(cuid())
+//   studentId      String        @unique
+//   userId         String?       @unique
+//   firstName      String
+//   lastName       String
+//   dateOfBirth    DateTime      @db.Date
+//   gender         Gender
+//   bloodGroup     BloodGroup?
+//   address        String?
+//   phone          String?
+//   email          String?
+//   photoUrl       String?
+//   admissionDate  DateTime      @db.Date
+//   status         StudentStatus @default(ACTIVE)
+//   academicYearId String?
+//   classId        String?
+//   sectionId      String?
+//   rollNumber     Int?
+//   createdAt      DateTime      @default(now())
+//   updatedAt      DateTime      @updatedAt
+
+//   user         User?        @relation(fields: [userId], references: [id], onDelete: SetNull)
+//   academicYear AcademicYear? @relation(fields: [academicYearId], references: [id], onDelete: Restrict)
+//   schoolClass  SchoolClass? @relation(fields: [classId], references: [id], onDelete: Restrict)
+//   section      Section?     @relation(fields: [sectionId], references: [id], onDelete: Restrict)
+
+//   departmentId String?
+//   department   Department? @relation(fields: [departmentId], references: [id], onDelete: Restrict)
+
+
+//   guardians StudentGuardian[]
+//   history   StudentHistory[]
+
+//   @@index([departmentId])
+//   @@unique([sectionId, rollNumber])
+//   @@index([classId])
+//   @@index([status])
+//   @@index([lastName, firstName])
+//   @@map("students")
+// }
+
+// model Guardian {
+//   id         String   @id @default(cuid())
+//   userId     String?  @unique
+//   firstName  String
+//   lastName   String
+//   phone      String
+//   email      String?
+//   occupation String?
+//   address    String?
+//   createdAt  DateTime @default(now())
+//   updatedAt  DateTime @updatedAt
+
+//   user     User?             @relation(fields: [userId], references: [id], onDelete: SetNull)
+//   students StudentGuardian[]
+
+//   @@index([email])
+//   @@index([phone])
+//   @@map("guardians")
+// }
+
+// model StudentGuardian {
+//   id         String           @id @default(cuid())
+//   studentId  String
+//   guardianId String
+//   relation   GuardianRelation
+//   isPrimary  Boolean          @default(false)
+
+//   student  Student  @relation(fields: [studentId], references: [id], onDelete: Cascade)
+//   guardian Guardian @relation(fields: [guardianId], references: [id], onDelete: Cascade)
+
+//   @@unique([studentId, guardianId])
+//   @@index([guardianId])
+//   @@map("student_guardians")
+// }
+
+// model StudentHistory {
+//   id               String             @id @default(cuid())
+//   studentId        String
+//   type             StudentHistoryType
+//   fromLabel        String?
+//   toLabel          String?
+//   note             String?
+//   academicYearName String?
+//   createdAt        DateTime           @default(now())
+
+//   student Student @relation(fields: [studentId], references: [id], onDelete: Cascade)
+
+//   @@index([studentId, createdAt])
+//   @@map("student_history")
+// }
+
+// model Teacher {
+//   id             String    @id @default(cuid())
+//   employeeId     String    @unique
+//   userId         String?   @unique
+//   firstName      String
+//   lastName       String
+//   gender         Gender
+//   dateOfBirth    DateTime? @db.Date
+//   email          String?
+//   phone          String
+//   address        String?
+//   qualification  String?
+//   specialization String?
+//   joiningDate    DateTime  @db.Date
+//   departmentId   String?
+//   basicSalary    Decimal?  @db.Decimal(12, 2)
+//   photoUrl       String?
+//   isActive       Boolean   @default(true)
+//   createdAt      DateTime  @default(now())
+//   updatedAt      DateTime  @updatedAt
+
+//   user         User?               @relation(fields: [userId], references: [id], onDelete: SetNull)
+//   department   Department?         @relation(fields: [departmentId], references: [id], onDelete: SetNull)
+//   assignments  TeacherAssignment[]
+//   classSections Section[]          @relation("SectionClassTeacher")
+
+//   @@index([departmentId])
+//   @@index([lastName, firstName])
+//   @@map("teachers")
+// }
+
+// // One teacher per subject per section
+// model TeacherAssignment {
+//   id        String @id @default(cuid())
+//   teacherId String
+//   sectionId String
+//   subjectId String
+
+//   teacher Teacher @relation(fields: [teacherId], references: [id], onDelete: Cascade)
+//   section Section @relation(fields: [sectionId], references: [id], onDelete: Cascade)
+//   subject Subject @relation(fields: [subjectId], references: [id], onDelete: Cascade)
+
+//   @@unique([sectionId, subjectId])
+//   @@index([teacherId])
+//   @@index([subjectId])
+//   @@map("teacher_assignments")
+// }
+
+// model Staff {
+//   id           String           @id @default(cuid())
+//   employeeId   String           @unique
+//   userId       String?          @unique
+//   designation  StaffDesignation
+//   firstName    String
+//   lastName     String
+//   gender       Gender
+//   dateOfBirth  DateTime?        @db.Date
+//   email        String?
+//   phone        String
+//   address      String?
+//   joiningDate  DateTime         @db.Date
+//   departmentId String?
+//   basicSalary  Decimal?         @db.Decimal(12, 2)
+//   photoUrl     String?
+//   isActive     Boolean          @default(true)
+//   createdAt    DateTime         @default(now())
+//   updatedAt    DateTime         @updatedAt
+
+//   user       User?       @relation(fields: [userId], references: [id], onDelete: SetNull)
+//   department Department? @relation(fields: [departmentId], references: [id], onDelete: SetNull)
+
+//   @@index([designation])
+//   @@index([departmentId])
+//   @@map("staff")
+// }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 generator client {
   provider = "prisma-client"
   output   = "../src/generated/prisma"
@@ -119,9 +704,6 @@ model AuditLog {
   @@map("audit_logs")
 }
 
-
-
-
 enum SubjectType {
   THEORY
   PRACTICAL
@@ -171,8 +753,9 @@ model AcademicYear {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  sessions AcademicSession[]
-  students Student[]
+  sessions         AcademicSession[]
+  students         Student[]
+  timetableEntries TimetableEntry[]
 
   @@map("academic_years")
 }
@@ -199,11 +782,10 @@ model Department {
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
 
-  subjects Subject[]
-
+  subjects     Subject[]
   teachers     Teacher[]
   staffMembers Staff[]
-  students Student[]
+  students     Student[]
 
   @@map("departments")
 }
@@ -218,10 +800,11 @@ model Subject {
   createdAt    DateTime    @default(now())
   updatedAt    DateTime    @updatedAt
 
-  department   Department?    @relation(fields: [departmentId], references: [id], onDelete: SetNull)
+  department    Department?    @relation(fields: [departmentId], references: [id], onDelete: SetNull)
   classSubjects ClassSubject[]
 
   teacherAssignments TeacherAssignment[]
+  timetableEntries   TimetableEntry[]
 
   @@index([departmentId])
   @@map("subjects")
@@ -237,7 +820,6 @@ model SchoolClass {
 
   sections Section[]
   subjects ClassSubject[]
-
   students Student[]
 
   @@index([level])
@@ -253,7 +835,8 @@ model Room {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  sections Section[]
+  sections         Section[]
+  timetableEntries TimetableEntry[]
 
   @@map("rooms")
 }
@@ -272,13 +855,12 @@ model Section {
 
   classTeacherId String?
 
-  classTeacher   Teacher?             @relation("SectionClassTeacher", fields: [classTeacherId], references: [id], onDelete: SetNull)
-  students       Student[]
-  teacherAssignments  TeacherAssignment[]
+  classTeacher       Teacher?            @relation("SectionClassTeacher", fields: [classTeacherId], references: [id], onDelete: SetNull)
+  students           Student[]
+  timetableEntries   TimetableEntry[]
+  teacherAssignments TeacherAssignment[]
 
   @@index([classTeacherId])
-
-
   @@unique([classId, name])
   @@index([roomId])
   @@map("sections")
@@ -301,12 +883,13 @@ model ClassSubject {
 }
 
 model Period {
-  id        String  @id @default(cuid())
-  name      String
-  startTime String // "HH:mm"
-  endTime   String // "HH:mm"
-  isBreak   Boolean @default(false)
-  sortOrder Int     @default(0)
+  id               String           @id @default(cuid())
+  name             String
+  startTime        String // "HH:mm"
+  endTime          String // "HH:mm"
+  isBreak          Boolean          @default(false)
+  sortOrder        Int              @default(0)
+  timetableEntries TimetableEntry[]
 
   @@map("periods")
 }
@@ -334,8 +917,6 @@ model Grade {
 
   @@map("grades")
 }
-
-
 
 enum Gender {
   MALE
@@ -388,7 +969,6 @@ enum StaffDesignation {
   OTHER
 }
 
-// Generates STU-2026-0001 style IDs atomically
 model IdCounter {
   key   String @id
   value Int    @default(0)
@@ -418,14 +998,13 @@ model Student {
   createdAt      DateTime      @default(now())
   updatedAt      DateTime      @updatedAt
 
-  user         User?        @relation(fields: [userId], references: [id], onDelete: SetNull)
+  user         User?         @relation(fields: [userId], references: [id], onDelete: SetNull)
   academicYear AcademicYear? @relation(fields: [academicYearId], references: [id], onDelete: Restrict)
-  schoolClass  SchoolClass? @relation(fields: [classId], references: [id], onDelete: Restrict)
-  section      Section?     @relation(fields: [sectionId], references: [id], onDelete: Restrict)
+  schoolClass  SchoolClass?  @relation(fields: [classId], references: [id], onDelete: Restrict)
+  section      Section?      @relation(fields: [sectionId], references: [id], onDelete: Restrict)
 
   departmentId String?
   department   Department? @relation(fields: [departmentId], references: [id], onDelete: Restrict)
-
 
   guardians StudentGuardian[]
   history   StudentHistory[]
@@ -510,17 +1089,16 @@ model Teacher {
   createdAt      DateTime  @default(now())
   updatedAt      DateTime  @updatedAt
 
-  user         User?               @relation(fields: [userId], references: [id], onDelete: SetNull)
-  department   Department?         @relation(fields: [departmentId], references: [id], onDelete: SetNull)
-  assignments  TeacherAssignment[]
-  classSections Section[]          @relation("SectionClassTeacher")
+  user          User?               @relation(fields: [userId], references: [id], onDelete: SetNull)
+  department    Department?         @relation(fields: [departmentId], references: [id], onDelete: SetNull)
+  assignments   TeacherAssignment[]
+  classSections Section[]           @relation("SectionClassTeacher")
 
   @@index([departmentId])
   @@index([lastName, firstName])
   @@map("teachers")
 }
 
-// One teacher per subject per section
 model TeacherAssignment {
   id        String @id @default(cuid())
   teacherId String
@@ -563,4 +1141,24 @@ model Staff {
   @@index([designation])
   @@index([departmentId])
   @@map("staff")
+}
+
+model TimetableEntry {
+  id             String  @id @default(cuid())
+  academicYearId String
+  sectionId      String
+  subjectId      String
+  periodId       String
+  day            Int // 0 = Sunday
+  roomId         String? // null = the section's own room
+
+  academicYear AcademicYear @relation(fields: [academicYearId], references: [id], onDelete: Cascade)
+  section      Section      @relation(fields: [sectionId], references: [id], onDelete: Cascade)
+  subject      Subject      @relation(fields: [subjectId], references: [id], onDelete: Cascade)
+  period       Period       @relation(fields: [periodId], references: [id], onDelete: Restrict)
+  room         Room?        @relation(fields: [roomId], references: [id], onDelete: SetNull)
+
+  @@unique([academicYearId, sectionId, day, periodId])
+  @@index([academicYearId, day, periodId])
+  @@map("timetable_entries")
 }

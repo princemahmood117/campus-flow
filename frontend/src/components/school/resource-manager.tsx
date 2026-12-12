@@ -146,7 +146,11 @@ function ResourceForm({
     handleSubmit,
     formState: { errors },
   } = useForm<FieldValues>({
-    resolver: zodResolver(schema) as unknown as Resolver<FieldValues>,
+
+    // resolver: zodResolver(schema) as unknown as Resolver<FieldValues>,
+
+    resolver: zodResolver(schema as never) as unknown as Resolver<FieldValues>,
+    
     defaultValues: defaults,
   });
 
