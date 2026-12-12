@@ -18,8 +18,10 @@ import { getErrorMessage } from "@/lib/api";
 import { BLOOD_GROUPS, GENDERS, GUARDIAN_RELATIONS } from "@/lib/people-options";
 import { studentsApi } from "@/lib/people-api";
 import { studentCreateSchema, studentEditSchema, type StudentFormValues } from "@/lib/people-schemas";
-import { classesApi, sectionsApi } from "@/lib/school-api";
+import { classesApi, sectionsApi, departmentsApi } from "@/lib/school-api";
 import type { StudentDetail } from "@/types/people";
+
+
 
 const emptyGuardian = (isPrimary: boolean): StudentFormValues["guardians"][number] => ({
   id: undefined,
@@ -49,6 +51,7 @@ const emptyValues: StudentFormValues = {
   rollNumber: undefined,
   guardians: [emptyGuardian(true)],
   password: "",
+  departmentId: "",
 };
 
 const toFormValues = (s: StudentDetail): StudentFormValues => ({
@@ -77,6 +80,7 @@ const toFormValues = (s: StudentDetail): StudentFormValues => ({
     isPrimary: l.isPrimary,
   })),
   password: "",
+  departmentId: s.department?.id ?? "",
 });
 
 const nul = (v?: string) => (v && v.trim() ? v.trim() : null);
@@ -93,6 +97,7 @@ function buildPayload(v: StudentFormValues, isEdit: boolean) {
     email: nul(v.email),
     photoUrl: nul(v.photoUrl),
     admissionDate: v.admissionDate,
+    departmentId: v.departmentId,
     guardians: v.guardians.map((g) => ({
       id: g.id || undefined,
       relation: g.relation,
@@ -145,6 +150,13 @@ export function StudentForm({ student }: { student?: StudentDetail }) {
     queryFn: () => sectionsApi.list({ all: true, classId }),
     enabled: !isEdit && !!classId,
   });
+
+  const departmentsQ = useQuery({
+    queryKey: ["school", "departments-options"],
+    queryFn: () => departmentsApi.list({ all: true }),
+  });
+
+  const departmentOptions = (departmentsQ.data?.data ?? []).map((d) => ({ value: d.id, label: d.name }));
 
   const classOptions = (classesQ.data?.data ?? []).map((c) => ({ value: c.id, label: c.name }));
   const sectionOptions = (sectionsQ.data?.data ?? []).map((s) => ({ value: s.id, label: s.name }));
@@ -214,6 +226,23 @@ export function StudentForm({ student }: { student?: StudentDetail }) {
           <FormField label="Admission date *" htmlFor="admissionDate" error={errors.admissionDate?.message}>
             <Input id="admissionDate" type="date" {...register("admissionDate")} />
           </FormField>
+
+            <FormField label="Department *" htmlFor="departmentId" error={errors.departmentId?.message}>
+            <FormSelect
+              control={control}
+              name="departmentId"
+              id="departmentId"
+              options={departmentOptions}
+              placeholder={departmentOptions.length ? "Select department..." : "No departments yet"}
+            />
+            {departmentsQ.isSuccess && departmentOptions.length === 0 && (
+              <p className="text-xs text-muted-foreground">
+                Create departments first under Subjects → Departments.
+              </p>
+            )}
+          </FormField>
+
+
           {!isEdit && (
             <>
               <FormField label="Class *" htmlFor="classId" error={errors.classId?.message}>

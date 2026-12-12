@@ -49,6 +49,7 @@ export interface Student {
   academicYear?: { id: string; name: string } | null;
   schoolClass?: { id: string; name: string } | null;
   section?: { id: string; name: string } | null;
+  department?: { id: string; name: string } | null;
   // list view: primary guardian only
   guardians?: { relation: string; guardian: { firstName: string; lastName: string; phone: string } }[];
 }

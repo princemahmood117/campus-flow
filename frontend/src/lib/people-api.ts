@@ -2,14 +2,26 @@ import { apiRequest } from "./api";
 import { makeCrudApi } from "./school-api";
 import type { Staff, Student, StudentDetail, Teacher, TeacherDetail } from "@/types/people";
 
+// export interface ListStudentsParams {
+//   page?: number;
+//   limit?: number;
+//   search?: string;
+//   classId?: string;
+//   sectionId?: string;
+//   status?: string;
+// }
+
 export interface ListStudentsParams {
   page?: number;
   limit?: number;
   search?: string;
   classId?: string;
   sectionId?: string;
+  sectionName?: string;
+  departmentId?: string;
   status?: string;
 }
+
 
 export const studentsApi = {
   list: (params: ListStudentsParams) => apiRequest<Student[]>("/students", { query: params }),

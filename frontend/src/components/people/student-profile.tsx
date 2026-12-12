@@ -232,7 +232,12 @@ export function StudentProfile() {
               <Badge variant={s.status === "ACTIVE" ? "default" : "secondary"}>{humanize(s.status)}</Badge>
             </div>
             <p className="text-sm text-muted-foreground">
+              {/* {s.studentId} · {placement} */}
+
+              <p className="text-sm text-muted-foreground">
               {s.studentId} · {placement}
+              {s.department ? ` · ${s.department.name}` : ""}
+            </p>
             </p>
             {s.academicYear && <p className="text-xs text-muted-foreground">Academic year {s.academicYear.name}</p>}
           </div>
@@ -311,6 +316,7 @@ export function StudentProfile() {
               <Info label="Date of birth" value={formatDay(s.dateOfBirth)} />
               <Info label="Gender" value={humanize(s.gender)} />
               <Info label="Blood group" value={bloodGroupLabel(s.bloodGroup)} />
+              <Info label="Department" value={s.department?.name} />
               <Info label="Admission date" value={formatDay(s.admissionDate)} />
               <Info label="Phone" value={s.phone} />
               <Info label="Email" value={s.email} />

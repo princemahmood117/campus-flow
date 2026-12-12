@@ -35,20 +35,36 @@ const studentShape = {
   email: optionalEmail,
   photoUrl: optionalUrl,
   admissionDate: dateField,
+  departmentId: z.string().min(1, "Department is required"),
 };
+
 
 const guardians = z.array(guardianItem).min(1, "At least one guardian is required").max(4);
 const studentIds = z.array(z.string().min(1)).min(1).max(300);
 const nonEmpty = (v: object) => Object.keys(v).length > 0;
 
+
+// export const listStudentsSchema = z.object({
+//   query: listQuery.extend({
+//     classId: z.string().optional(),
+//     sectionId: z.string().optional(),
+//     status: z.enum(StudentStatus).optional(),
+//     academicYearId: z.string().optional(),
+//   }),
+// });
+
+
 export const listStudentsSchema = z.object({
   query: listQuery.extend({
     classId: z.string().optional(),
     sectionId: z.string().optional(),
+    sectionName: z.string().trim().optional(), // e.g. "A", matches that section in every class
+    departmentId: z.string().optional(),
     status: z.enum(StudentStatus).optional(),
     academicYearId: z.string().optional(),
   }),
 });
+
 
 export const createStudentSchema = z.object({
   body: z.object({

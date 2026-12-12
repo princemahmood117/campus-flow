@@ -1,3 +1,4 @@
+
 import { z } from "zod";
 
 const required = (label: string) => z.string().trim().min(1, `${label} is required`);
@@ -48,6 +49,7 @@ export const studentCreateSchema = z.object({
   email: optionalEmail,
   photoUrl: optionalUrl,
   admissionDate: required("Admission date"),
+  departmentId: required("Department"),
   classId: required("Class"),
   sectionId: required("Section"),
   rollNumber: wholeNumber(1, 9999).optional(),

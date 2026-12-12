@@ -203,6 +203,7 @@ model Department {
 
   teachers     Teacher[]
   staffMembers Staff[]
+  students Student[]
 
   @@map("departments")
 }
@@ -422,9 +423,14 @@ model Student {
   schoolClass  SchoolClass? @relation(fields: [classId], references: [id], onDelete: Restrict)
   section      Section?     @relation(fields: [sectionId], references: [id], onDelete: Restrict)
 
+  departmentId String?
+  department   Department? @relation(fields: [departmentId], references: [id], onDelete: Restrict)
+
+
   guardians StudentGuardian[]
   history   StudentHistory[]
 
+  @@index([departmentId])
   @@unique([sectionId, rollNumber])
   @@index([classId])
   @@index([status])

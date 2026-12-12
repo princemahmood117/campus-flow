@@ -13,8 +13,22 @@ import type {
   UpdateStudentInput,
 } from "./student.validation.js";
 
+// const listInclude = {
+//   academicYear: { select: { id: true, name: true } },
+//   department: { select: { id: true, name: true } },
+//   schoolClass: { select: { id: true, name: true } },
+//   section: { select: { id: true, name: true } },
+//   guardians: {
+//     where: { isPrimary: true },
+//     take: 1,
+//     include: { guardian: { select: { firstName: true, lastName: true, phone: true } } },
+//   },
+// } satisfies Prisma.StudentInclude;
+
+
 const listInclude = {
   academicYear: { select: { id: true, name: true } },
+  department: { select: { id: true, name: true } },
   schoolClass: { select: { id: true, name: true } },
   section: { select: { id: true, name: true } },
   guardians: {
@@ -24,8 +38,22 @@ const listInclude = {
   },
 } satisfies Prisma.StudentInclude;
 
+
+
+
+// const detailInclude = {
+//   academicYear: { select: { id: true, name: true } },
+//   schoolClass: { select: { id: true, name: true } },
+//   section: { select: { id: true, name: true } },
+//   user: { select: { id: true, email: true, isActive: true } },
+//   guardians: { include: { guardian: true }, orderBy: [{ isPrimary: "desc" }, { id: "asc" }] },
+//   history: { orderBy: { createdAt: "desc" } },
+// } satisfies Prisma.StudentInclude;
+
+
 const detailInclude = {
   academicYear: { select: { id: true, name: true } },
+  department: { select: { id: true, name: true } },
   schoolClass: { select: { id: true, name: true } },
   section: { select: { id: true, name: true } },
   user: { select: { id: true, email: true, isActive: true } },
@@ -33,11 +61,21 @@ const detailInclude = {
   history: { orderBy: { createdAt: "desc" } },
 } satisfies Prisma.StudentInclude;
 
+
+
 const getOrFail = async (db: Tx, id: string) => {
   const student = await db.student.findUnique({ where: { id } });
   if (!student) throw ApiError.notFound("Student not found");
   return student;
 };
+
+const assertDepartment = async (db: Tx, departmentId?: string) => {
+  if (!departmentId) return;
+  const dept = await db.department.findUnique({ where: { id: departmentId }, select: { id: true } });
+  if (!dept) throw ApiError.badRequest("Department not found");
+};
+
+
 
 const sectionLabel = async (db: Tx, sectionId: string | null) => {
   if (!sectionId) return null;
@@ -146,13 +184,25 @@ const syncGuardians = async (tx: Tx, studentId: string, items: GuardianItem[]) =
 
 export const StudentService = {
   async list(q: ListStudentsQuery) {
-    const where: Prisma.StudentWhereInput = {
+    // const where: Prisma.StudentWhereInput = {
+    //   ...(q.classId ? { classId: q.classId } : {}),
+    //   ...(q.sectionId ? { sectionId: q.sectionId } : {}),
+    //   ...(q.status ? { status: q.status } : {}),
+    //   ...(q.academicYearId ? { academicYearId: q.academicYearId } : {}),
+    //   ...searchWhere(q.search, ["studentId", "phone", "email"]),
+    // };
+
+        const where: Prisma.StudentWhereInput = {
       ...(q.classId ? { classId: q.classId } : {}),
       ...(q.sectionId ? { sectionId: q.sectionId } : {}),
+      ...(q.sectionName ? { section: { name: { equals: q.sectionName, mode: "insensitive" } } } : {}),
+      ...(q.departmentId ? { departmentId: q.departmentId } : {}),
       ...(q.status ? { status: q.status } : {}),
       ...(q.academicYearId ? { academicYearId: q.academicYearId } : {}),
       ...searchWhere(q.search, ["studentId", "phone", "email"]),
     };
+
+
 
     const [items, total] = await Promise.all([
       prisma.student.findMany({
@@ -174,6 +224,7 @@ export const StudentService = {
     return student;
   },
 
+
   async create(input: CreateStudentInput, actor: Actor) {
     const year = await prisma.academicYear.findFirst({ where: { isCurrent: true } });
     if (!year) {
@@ -184,9 +235,11 @@ export const StudentService = {
 
     const created = await prisma.$transaction(
       async (tx) => {
+        await assertDepartment(tx, personal.departmentId);
         const { label, roll } = await resolvePlacement(tx, classId, sectionId, rollNumber);
 
         let userId: string | undefined;
+
         if (account) {
           userId = (await createLoginAccount(tx, personal, "STUDENT", account.password)).id;
         }
@@ -215,12 +268,17 @@ export const StudentService = {
     return StudentService.getById(created.id);
   },
 
+
   async update(id: string, input: UpdateStudentInput, actor: Actor) {
     const { guardians, ...personal } = input;
 
     await prisma.$transaction(async (tx) => {
+
       const existing = await getOrFail(tx, id);
+      await assertDepartment(tx, personal.departmentId);
+
       await tx.student.update({ where: { id }, data: personal });
+      
       if (guardians) await syncGuardians(tx, id, guardians);
       if (existing.userId) await syncUser(tx, existing.userId, personal);
     });
